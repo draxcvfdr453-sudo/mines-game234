@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة تحكم الأدمن</title>
+  <style>
+    body {
+      background: #111;
+      color: #fff;
+      font-family: Arial;
+      padding: 20px;
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: #222;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #333;
+    }
+    th {
+      background: #333;
+    }
+    button {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 5px;
+      margin: 2px;
+      cursor: pointer;
+    }
+    .approve { background: #0f0; color: #000; }
+    .reject { background: #f00; color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>📋 لوحة تحكم السحب</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>البريد</th>
+        <th>المبلغ</th>
+        <th>المحفظة</th>
+        <th>الحالة</th>
+        <th>الخيارات</th>
+      </tr>
+    </thead>
+    <tbody id="requests"></tbody>
+  </table>
+
+  <script>
+    async function fetchRequests() {
+      const res = await fetch("http://localhost:3000/admin/withdraws");
+      const data = await res.json();
+      const tbody = document.getElementById("requests");
+      tbody.innerHTML = "";
+
+      data.forEach(req => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${req.email}</td>
+          <td>${req.amount}</td>
+          <td>${req.wallet}</td>
+          <td>${req.status}</td>
+          <td>
+            ${req.status === 'pending' ? `
+              <button class="approve" onclick="updateStatus('${req._id}', 'approved')">✅</button>
+              <button class="reject" onclick="updateStatus('${req._id}', 'rejected')">❌</button>
+            ` : ''}
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    async function updateStatus(id, status) {
+      await fetch(`http://localhost:3000/admin/withdraws/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      fetchRequests();
+    }
+
+    fetchRequests();
+  </script>
+</body>
+</html>
